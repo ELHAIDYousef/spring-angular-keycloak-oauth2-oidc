@@ -9,7 +9,7 @@ DEMO_PASSWORD="${DEMO_PASSWORD:-1234}"
 REALM="${REALM:-ecom-realm}"
 CLIENT_ID="${CLIENT_ID:-ecom-client}"
 ANGULAR_CLIENT_ID="${ANGULAR_CLIENT_ID:-ecom-client-ang}"
-ANGULAR_URL="${ANGULAR_URL:-http://localhost:4200}"
+ANGULAR_URL="${ANGULAR_URL:-http://localhost:4300}"
 
 kcadm() { docker exec "$KC_CONTAINER" /opt/keycloak/bin/kcadm.sh "$@"; }
 
