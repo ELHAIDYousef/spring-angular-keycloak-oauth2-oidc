@@ -1,0 +1,25 @@
+<div class="container mt-4">
+  <div class="card">
+    <div class="card-header"><i class="bi bi-box-seam me-2"></i>Products</div>
+    <div class="card-body">
+      @if (error()) {
+        <div class="alert alert-danger">{{ error() }}</div>
+      }
+      <table class="table table-striped">
+        <thead>
+          <tr><th>ID</th><th>Name</th><th class="text-end">Price</th><th class="text-end">Quantity</th></tr>
+        </thead>
+        <tbody>
+          @for (p of products(); track p.id) {
+            <tr>
+              <td>{{ p.id }}</td>
+              <td>{{ p.name }}</td>
+              <td class="text-end">{{ p.price | number: '1.2-2' }}</td>
+              <td class="text-end">{{ p.quantity }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
