@@ -1,0 +1,5 @@
+NAME           IMAGE                              COMMAND                  SERVICE    CREATED          STATUS          PORTS
+tp5-keycloak   quay.io/keycloak/keycloak:19.0.3   "/opt/keycloak/bin/k…"   keycloak   19 seconds ago   Up 18 seconds   
+tp5-keycloak  | 2026-12-08 11:03:17,728 INFO  [io.quarkus] (main) Keycloak 19.0.3 on JVM (powered by Quarkus 2.7.6.Final) started in 9.667s. Listening on: http://0.0.0.0:8080
+tp5-keycloak  | 2026-12-08 11:03:17,728 INFO  [io.quarkus] (main) Profile dev activated. 
+tp5-keycloak  | 2026-12-08 11:03:17,732 WARN  [org.keycloak.quarkus.runtime.KeycloakMain] (main) Running the server in development mode. DO NOT use this configuration in production.
