@@ -8,6 +8,8 @@ KC_ADMIN_PASSWORD="${KC_ADMIN_PASSWORD:-admin}"
 DEMO_PASSWORD="${DEMO_PASSWORD:-1234}"
 REALM="${REALM:-ecom-realm}"
 CLIENT_ID="${CLIENT_ID:-ecom-client}"
+ANGULAR_CLIENT_ID="${ANGULAR_CLIENT_ID:-ecom-client-ang}"
+ANGULAR_URL="${ANGULAR_URL:-http://localhost:4300}"
 
 kcadm() { docker exec "$KC_CONTAINER" /opt/keycloak/bin/kcadm.sh "$@"; }
 
@@ -39,6 +41,19 @@ else
     -s publicClient=false -s standardFlowEnabled=true \
     -s directAccessGrantsEnabled=true -s serviceAccountsEnabled=true \
     -s 'redirectUris=["https://oauth.pstmn.io/v1/callback"]' >/dev/null
+fi
+
+if [ -n "$(kcadm get clients -r "$REALM" -q clientId="$ANGULAR_CLIENT_ID" --fields id --format csv --noquotes)" ]; then
+  echo "Client $ANGULAR_CLIENT_ID already exists"
+else
+  echo "Create client $ANGULAR_CLIENT_ID (public, Authorization Code + PKCE S256)"
+  kcadm create clients -r "$REALM" \
+    -s clientId="$ANGULAR_CLIENT_ID" -s protocol=openid-connect -s enabled=true \
+    -s publicClient=true -s standardFlowEnabled=true \
+    -s directAccessGrantsEnabled=false -s implicitFlowEnabled=false -s serviceAccountsEnabled=false \
+    -s "redirectUris=[\"$ANGULAR_URL/*\"]" -s "webOrigins=[\"$ANGULAR_URL\"]" \
+    -s 'attributes."post.logout.redirect.uris"=+' \
+    -s 'attributes."pkce.code.challenge.method"=S256' >/dev/null
 fi
 
 create_user() {
