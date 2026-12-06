@@ -1,0 +1,55 @@
+(Use `node --trace-deprecation ...` to show where the warning was created)
+newman
+TP5 - Keycloak
+Folder 7 - Microservices
+Sub-folder 7.1 Get a token for user1
+  POST http://localhost:8080/realms/ecom-realm/protocol/openid-connect/token [200 OK, 2.83kB, 186ms]
+  Pass  Status is 200
+Sub-folder 7.2 Get a token for user2
+  POST http://localhost:8080/realms/ecom-realm/protocol/openid-connect/token [200 OK, 2.82kB, 123ms]
+  Pass  Status is 200
+Sub-folder 7.3 inventory: products without token
+  GET http://localhost:8087/api/products [401 Unauthorized, 474B, 7ms]
+  Pass  Status is 401
+Sub-folder 7.4 inventory: products with user2 (USER only)
+  GET http://localhost:8087/api/products [403 Forbidden, 575B, 19ms]
+  Pass  Status is 403
+Sub-folder 7.5 inventory: product P01 with user2
+  GET http://localhost:8087/api/products/P01 [200 OK, 450B, 10ms]
+  Pass  Status is 200
+  Pass  Product is Computer
+Sub-folder 7.6 inventory: products with user1 (ADMIN)
+  GET http://localhost:8087/api/products [200 OK, 575B, 171ms]
+  Pass  Status is 200
+  Pass  Three products
+Sub-folder 7.7 order: orders without token
+  GET http://localhost:8088/api/orders [401 Unauthorized, 474B, 7ms]
+  Pass  Status is 401
+Sub-folder 7.8 order: orders with user2, product details from Feign
+  GET http://localhost:8088/api/orders [200 OK, 2.97kB, 888ms]
+  Pass  Status is 200
+  Pass  Five orders
+  Pass  Every item has its product name
+Sub-folder 7.9 order: one order with user2
+  GET http://localhost:8088/api/orders/68863f83-7036-42ad-855d-152da5c253fc [200 OK, 904B, 58ms]
+  Pass  Status is 200
+  Pass  Order has three items with product details
+--------------------------------------------------------------------
+|                         |           executed |            failed |
+--------------------------+--------------------+--------------------
+|              iterations |                  1 |                 0 |
+--------------------------+--------------------+--------------------
+|                requests |                  9 |                 0 |
+--------------------------+--------------------+--------------------
+|            test-scripts |                  9 |                 0 |
+--------------------------+--------------------+--------------------
+|      prerequest-scripts |                  0 |                 0 |
+--------------------------+--------------------+--------------------
+|              assertions |                 14 |                 0 |
+--------------------------------------------------------------------
+| total run duration: 1721ms                                       |
+--------------------------------------------------------------------
+| total data received: 7.81kB (approx)                             |
+--------------------------------------------------------------------
+| average response time: 163ms [min: 7ms, max: 888ms, s.d.: 264ms] |
+--------------------------------------------------------------------
