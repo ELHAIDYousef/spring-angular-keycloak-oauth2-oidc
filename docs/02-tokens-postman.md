@@ -148,3 +148,59 @@ Obtenu avec `scope=openid`. Il dit **qui** est l'utilisateur.
 | Durée (défaut) | 5 minutes | 30 minutes | 5 minutes |
 | Algorithme observé | RS256 | HS256 | RS256 |
 | Rôles dedans | Oui (`realm_access`) | Non | Non |
+
+# Partie B : changer la durée des tokens
+
+Menu : **Realm settings**, onglet **Tokens** (durée de l'Access Token, option Revoke Refresh Token) et onglet **Sessions** (durée du Refresh Token, via la session SSO).
+
+## Avant et après
+
+| Réglage | Où | Avant (défaut) | Après (test) | Effet observé |
+|---|---|---|---|---|
+| Access Token Lifespan | Tokens | 5 minutes | 2 minutes | `expires_in` passe de 300 à 120 |
+| SSO Session Idle | Sessions | 30 minutes | 15 minutes | `refresh_expires_in` passe de 1800 à 900 |
+| Revoke Refresh Token | Tokens | Off | On (Reuse 0) | Un ancien Refresh Token réutilisé est refusé |
+
+![Réglages avant](images/19-tokens-settings-before.png)
+
+![Durée de l'Access Token après](images/20-tokens-settings-after.png)
+
+![Session SSO après](images/21-sessions-settings-after.png)
+
+![Revoke Refresh Token activé](images/22-revoke-refresh-token.png)
+
+## Ce que chaque réglage contrôle
+
+| Réglage | Ce qu'il contrôle |
+|---|---|
+| Access Token Lifespan | Combien de temps l'Access Token est valable. Après, les API le refusent. |
+| SSO Session Idle | Combien de temps la session peut rester sans activité. Ce temps limite la vie du Refresh Token. |
+| Revoke Refresh Token | Chaque Refresh Token ne sert qu'une fois. Le refresh donne un nouveau Refresh Token. |
+| Refresh Token Max Reuse | Nombre de réutilisations permises quand Revoke est On (0 = aucune). |
+
+## Pourquoi un Access Token court et un Refresh Token plus long ?
+
+Un Access Token est envoyé à chaque appel d'API. S'il est volé, il ne sert que quelques minutes. Le Refresh Token voyage rarement (seulement vers Keycloak) et permet de rester connecté sans retaper le mot de passe. On gagne en sécurité et en confort.
+
+## La rotation avec Revoke Refresh Token
+
+Avec Revoke On, chaque refresh donne un **nouveau** Refresh Token et l'ancien devient inutilisable. Si un voleur rejoue un ancien token, Keycloak le refuse. Le test Newman 6.3 le prouve : réutiliser le premier Refresh Token donne 400 `invalid_grant`.
+
+## Résultats réels (Newman, dossier 6)
+
+| Requête | Résultat |
+|---|---|
+| 6.1 password grant | `expires_in` = 120 et `refresh_expires_in` = 900 : OK |
+| 6.2 refresh avec le premier token | 200, nouveau Refresh Token : OK |
+| 6.3 réutilisation de l'ancien token | 400 `invalid_grant` : OK |
+| 6.4 Access Token après 125 secondes | 401 : OK |
+
+La sortie complète est dans `docs/outputs/02-newman-token-settings.txt`.
+
+## Valeurs restaurées
+
+Pour la suite du TP, les valeurs par défaut sont remises : Access Token 5 minutes, SSO Session Idle 30 minutes, Revoke Refresh Token Off.
+
+![Réglages restaurés](images/23-tokens-settings-restored.png)
+
+Piège rencontré : dans la console Keycloak 19, enregistrer l'onglet Sessions peut écraser la valeur de l'onglet Tokens modifiée juste avant. Il faut recharger la page entre deux enregistrements et vérifier le résultat.
