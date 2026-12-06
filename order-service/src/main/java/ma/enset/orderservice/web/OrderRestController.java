@@ -1,6 +1,7 @@
 package ma.enset.orderservice.web;
 
 import lombok.RequiredArgsConstructor;
+import ma.enset.orderservice.client.InventoryRestClient;
 import ma.enset.orderservice.entity.Order;
 import ma.enset.orderservice.repository.OrderRepository;
 import org.springframework.http.HttpStatus;
@@ -22,17 +23,27 @@ import java.util.List;
 @RequiredArgsConstructor
 public class OrderRestController {
     private final OrderRepository orderRepository;
+    private final InventoryRestClient inventoryRestClient;
 
     @GetMapping("/orders")
     @PreAuthorize("hasAuthority('USER')")
     public List<Order> findAllOrders() {
-        return orderRepository.findAll();
+        List<Order> allOrders = orderRepository.findAll();
+        allOrders.forEach(this::fillProducts);
+        return allOrders;
     }
 
     @GetMapping("/orders/{id}")
     @PreAuthorize("hasAuthority('USER')")
     public Order findOrderById(@PathVariable String id) {
-        return orderRepository.findById(id)
+        Order order = orderRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        fillProducts(order);
+        return order;
+    }
+
+    private void fillProducts(Order order) {
+        order.getProductItems().forEach(productItem ->
+                productItem.setProduct(inventoryRestClient.findProductById(productItem.getProductId())));
     }
 }
