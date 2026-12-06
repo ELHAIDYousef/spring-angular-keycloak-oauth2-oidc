@@ -1,0 +1,17 @@
+CLAUDE-CODE-PROMPT*.md
+output.txt
+CLAUDE.md
+.claude/
+*.pdf
+.env
+postman/*.local.postman_environment.json
+.idea/
+*.iml
+.vscode/
+.DS_Store
+target/
+HELP.md
+*.log
+node_modules/
+dist/
+.angular/
