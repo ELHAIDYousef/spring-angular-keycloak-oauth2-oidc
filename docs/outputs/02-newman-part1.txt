@@ -1,0 +1,96 @@
+(Use `node --trace-deprecation ...` to show where the warning was created)
+newman
+TP5 - Keycloak
+Folder 1 - Password grant
+Sub-folder 1.1 user1 - password grant
+  POST http://localhost:8080/realms/ecom-realm/protocol/openid-connect/token [200 OK, 2.83kB, 192ms]
+  Pass  Status is 200
+  Pass  Has access_token and refresh_token
+  Pass  token_type is Bearer
+  Pass  expires_in is a number
+  -
+  | tead.`
+  -
+  Pass  Access token has realm roles USER and ADMIN
+  Pass  preferred_username is user1
+Sub-folder 1.2 user2 - password grant
+  POST http://localhost:8080/realms/ecom-realm/protocol/openid-connect/token [200 OK, 2.82kB, 139ms]
+  Pass  Status is 200
+  -
+  | tead.`
+  -
+  Pass  Access token has only role USER
+  Pass  preferred_username is user2
+Sub-folder 1.3 user1 - password grant with scope openid (ID token)
+  POST http://localhost:8080/realms/ecom-realm/protocol/openid-connect/token [200 OK, 4.02kB, 146ms]
+  Pass  Status is 200
+  Pass  Response has id_token
+  -
+  | tead.`
+  -
+  Pass  ID token typ is ID
+  Pass  ID token audience is the client
+Sub-folder 1.4 user1 - wrong password
+  POST http://localhost:8080/realms/ecom-realm/protocol/openid-connect/token [401 Unauthorized, 385B, 101ms]
+  Pass  Status is 401
+  Pass  error is invalid_grant
+Folder 2 - Refresh token
+Sub-folder 2.1 New access token from the refresh token
+  POST http://localhost:8080/realms/ecom-realm/protocol/openid-connect/token [200 OK, 2.56kB, 12ms]
+  Pass  Status is 200
+  Pass  New access_token is returned
+  Pass  The access token is a new one
+  Pass  A refresh_token is returned
+Folder 3 - Client credentials
+Sub-folder 3.1 Token with client_id and client_secret
+  POST http://localhost:8080/realms/ecom-realm/protocol/openid-connect/token [200 OK, 1.81kB, 13ms]
+  Pass  Status is 200
+  Pass  Has access_token
+  Pass  No refresh_token (no user session)
+  -
+  | tead.`
+  -
+  Pass  Subject is the service account
+Sub-folder 3.2 Wrong client_secret
+  POST http://localhost:8080/realms/ecom-realm/protocol/openid-connect/token [401 Unauthorized, 388B, 6ms]
+  Pass  Status is 401
+  Pass  error is unauthorized_client
+Folder 4 - OIDC
+Sub-folder 4.1 UserInfo
+  GET http://localhost:8080/realms/ecom-realm/protocol/openid-connect/userinfo [200 OK, 473B, 14ms]
+  Pass  Status is 200
+  Pass  preferred_username is user1
+  Pass  email is user1@gmail.com
+Sub-folder 4.2 Token introspection
+  POST http://localhost:8080/realms/ecom-realm/protocol/openid-connect/token/introspect [200 OK, 1.02kB, 10ms]
+  Pass  Status is 200
+  Pass  Token is active
+  Pass  username is user1
+Folder 5 - Logout
+Sub-folder 5.1 Logout with the refresh token
+  POST http://localhost:8080/realms/ecom-realm/protocol/openid-connect/logout [204 No Content, 323B, 23ms]
+  Pass  Status is 204
+Sub-folder 5.2 Refresh after logout is refused
+  POST http://localhost:8080/realms/ecom-realm/protocol/openid-connect/token [400 Bad Request, 378B, 7ms]
+  Pass  Status is 400
+  Pass  error is invalid_grant
+  Pass  Session not active
+------------------------------------------------------------------
+|                         |          executed |           failed |
+--------------------------+-------------------+-------------------
+|              iterations |                 1 |                0 |
+--------------------------+-------------------+-------------------
+|                requests |                11 |                0 |
+--------------------------+-------------------+-------------------
+|            test-scripts |                11 |                0 |
+--------------------------+-------------------+-------------------
+|      prerequest-scripts |                 0 |                0 |
+--------------------------+-------------------+-------------------
+|              assertions |                35 |                0 |
+------------------------------------------------------------------
+| total run duration: 1071ms                                     |
+------------------------------------------------------------------
+| total data received: 12.73kB (approx)                          |
+------------------------------------------------------------------
+| average response time: 60ms [min: 6ms, max: 192ms, s.d.: 66ms] |
+------------------------------------------------------------------

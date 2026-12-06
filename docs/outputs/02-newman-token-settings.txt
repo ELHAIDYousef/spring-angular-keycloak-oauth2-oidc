@@ -1,0 +1,36 @@
+Folder 6 - Token settings
+Sub-folder 6.1 Password grant shows the new lifespans
+  POST http://localhost:8080/realms/ecom-realm/protocol/openid-connect/token [200 OK, 2.83kB, 67ms]
+  Pass  Status is 200
+  Pass  expires_in is 120 (2 minutes)
+  Pass  refresh_expires_in is 900 (15 minutes)
+Sub-folder 6.2 Refresh with the first refresh token
+  POST http://localhost:8080/realms/ecom-realm/protocol/openid-connect/token [200 OK, 2.55kB, 5ms]
+  Pass  Status is 200
+  Pass  A new refresh token is returned
+Sub-folder 6.3 Reuse of the old refresh token is refused (Revoke Refresh Token On)
+  POST http://localhost:8080/realms/ecom-realm/protocol/openid-connect/token [400 Bad Request, 404B, 3ms]
+  Pass  Status is 400
+  Pass  error is invalid_grant
+Sub-folder 6.4 Expired access token is refused (waits 125 seconds)
+  GET http://localhost:8080/realms/ecom-realm/protocol/openid-connect/userinfo [401 Unauthorized, 458B, 4ms]
+  Pass  Status is 401 after the lifespan
+------------------------------------------------------------------
+|                         |          executed |           failed |
+--------------------------+-------------------+-------------------
+|              iterations |                 1 |                0 |
+--------------------------+-------------------+-------------------
+|                requests |                15 |                0 |
+--------------------------+-------------------+-------------------
+|            test-scripts |                15 |                0 |
+--------------------------+-------------------+-------------------
+|      prerequest-scripts |                 1 |                0 |
+--------------------------+-------------------+-------------------
+|              assertions |                43 |                0 |
+------------------------------------------------------------------
+| total run duration: 2m 5.7s                                    |
+------------------------------------------------------------------
+| total data received: 17.39kB (approx)                          |
+------------------------------------------------------------------
+| average response time: 26ms [min: 3ms, max: 101ms, s.d.: 32ms] |
+------------------------------------------------------------------
