@@ -5,6 +5,16 @@
       <li class="nav-item">
         <a class="nav-link" routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Home</a>
       </li>
+      @if (authenticated()) {
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/orders" routerLinkActive="active">Orders</a>
+        </li>
+      }
+      @if (isAdmin()) {
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/products" routerLinkActive="active">Products</a>
+        </li>
+      }
     </ul>
     <ul class="navbar-nav">
       @if (authenticated()) {

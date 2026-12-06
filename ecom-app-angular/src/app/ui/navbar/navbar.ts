@@ -15,6 +15,7 @@ export class Navbar {
 
   protected readonly authenticated = signal(false);
   protected readonly username = signal('');
+  protected readonly isAdmin = signal(false);
 
   constructor() {
     effect(() => {
@@ -32,6 +33,7 @@ export class Navbar {
   private refreshState(authenticated: boolean): void {
     this.authenticated.set(authenticated);
     this.username.set(authenticated ? (this.keycloak.tokenParsed?.['preferred_username'] ?? '') : '');
+    this.isAdmin.set(authenticated && this.keycloak.hasRealmRole('ADMIN'));
   }
 
   login(): void {
